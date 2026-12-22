@@ -98,8 +98,11 @@ foreach ($updateList as $container) {
   }
 }
 logger("Installing Updates for ".implode(" ",$updateList));
-$_GET['updateContainer'] = true;
-$_GET['ct'] = $updateList;
+# Unraid 7.3.7 and 7.4.2 only accept a confirmed POST request; older versions read $_GET
+$_SERVER['REQUEST_METHOD'] = 'POST';
+$_POST['confirmed'] = 'yes';
+$_GET['updateContainer'] = $_POST['updateContainer'] = true;
+$_GET['ct'] = $_POST['ct'] = $updateList;
 include("/usr/local/emhttp/plugins/dynamix.docker.manager/include/CreateDocker.php");
 $containers = $DockerClient->getDockerContainers();
 foreach ($updateList as $containerScript) {
