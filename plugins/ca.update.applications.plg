@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "ca.update.applications">
 <!ENTITY author    "Andrew Zawadzki">
-<!ENTITY version   "2026.04.14">
-<!ENTITY md5       "0dc40abfbc749d74bc94d806a4f6bf9e">
+<!ENTITY version   "2026.12.23">
+<!ENTITY md5       "8a61556db81cd261912f3146dcd47b1c">
 <!ENTITY launch    "Settings/AutoUpdateApps">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "Squidly271/ca.update.applications">
@@ -13,6 +13,15 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" icon="refresh">
 
 <CHANGES>
+###2026.12.23
+- Fixed: Docker auto update stopped containers without updating or restarting them on Unraid 7.3.7 and 7.4.2 (Thanks @luuvasara)
+- Fixed: Only list and update Docker containers which still exist (Thanks @chodeus, @mgscox)
+- Fixed: Plugin update delay was miscalculated for updates more than a month old (Thanks @chodeus)
+- Fixed: Plugin versions with extra parts after the date were never updated (Thanks @elibosley)
+- Fixed: Plugin versions which aren't dates (eg: 1.3.3) ignored the update delay (Thanks @JonathanGodley)
+- Don't install plugin updates which don't support the installed version of Unraid (maximum version)
+- Send a notification when a plugin update fails
+
 ###2026.04.14
 - PHP8 Fixes
 - Option to ignore updates on 3rd party containers (Thanks @mstrhakr)
