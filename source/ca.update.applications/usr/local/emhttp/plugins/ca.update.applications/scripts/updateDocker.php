@@ -73,6 +73,25 @@ foreach($allContainers as $container) {
     }
   }
 }
+$updateDelay = (int)($settings['global']['dockerUpdateDelay'] ?? 0);
+if ( $updateDelay > 0 ) {
+  require_once("/usr/local/emhttp/plugins/ca.update.applications/include/helpers.php");
+  $seenFile = "/boot/config/plugins/ca.update.applications/DockerImagesSeen.json";
+  $seen = readJsonFile($seenFile) ?: [];
+  $images = [];
+  foreach ($containers as $container) {
+    $images[$container['Name']] = DockerUtil::ensureImageTag($container['Image']);
+  }
+  [$imageAges,$record] = dockerImageAges(array_unique($images),readJsonFile($dockerManPaths['update-status']) ?: [],$seen,date_create("now"));
+  if ( $record != $seen ) {
+    writeJsonFile($seenFile,$record);
+  }
+  [$updateList,$held] = splitDockerUpdatesByAge($updateList ?? [],$images,$imageAges,$updateDelay);
+  foreach ($held as $container => $age) {
+    logger("$container does not meet age requirements to update - $age");
+  }
+  if ( ! $updateList ) unset($updateList);
+}
 if ( ! isset($updateList) ) {
   logger("No updates will be installed");
   exit;
