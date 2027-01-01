@@ -19,6 +19,7 @@ $dockerUpdateSettings = json_decode(@file_get_contents("/boot/config/plugins/ca.
 if ( ! isset($dockerUpdateSettings['global']['dockerNotify']) )    { $dockerUpdateSettings['global']['dockerNotify'] = "yes"; }
 if ( ! isset($dockerUpdateSettings['global']['dockerUpdateAll']) ) { $dockerUpdateSettings['global']['dockerUpdateAll'] = "no"; }
 if ( ! isset($dockerUpdateSettings['global']['dockerIgnoreThirdParty']) ) { $dockerUpdateSettings['global']['dockerIgnoreThirdParty'] = "no"; }
+$dockerUpdateDelay = max(0,(int)($dockerUpdateSettings['global']['dockerUpdateDelay'] ?? 0));
 
 if ( $dockerRunning == "true" ) {
   $DockerTemplates = new DockerTemplates();
@@ -103,6 +104,7 @@ $(function() {
   $("#dockerUpdateAll").val("<?=$dockerUpdateSettings['global']['dockerUpdateAll']?>");
   $("#dockerIgnoreThirdParty").val("<?=$dockerUpdateSettings['global']['dockerIgnoreThirdParty']?>");
   $("#dockerStopDelay").val("<?=$dockerUpdateSettings['global']['dockerStopDelay'] ?? ""?>");
+  $("#dockerUpdateDelay").val("<?=$dockerUpdateDelay?>");
   
   if ( "<?=$dockerUpdateSettings['global']['dockerUpdateAll']?>" == "yes" ) {
     $("#dockerApps").hide();
@@ -176,6 +178,10 @@ function toggleAll() {
 <tr>
   <td><b><?tr("Time to wait for graceful stop before killing:");?></b></td>
   <td><input type='number' placeholder='10' class='narrow dockerSettings' id='dockerStopDelay' onchange="$('#dockerApply').prop('disabled',false);"></td>
+</tr>
+<tr>
+  <td><b><?tr("Delay in days before updating containers:");?></b><br><?tr("A newer image restarts the delay");?></td>
+  <td><input type='number' min='0' placeholder='0' class='narrow dockerSettings' id='dockerUpdateDelay' oninput="$('#dockerApply').prop('disabled',false);"></td>
 </tr>
 <tr>
   <td><b><?tr("Update All Docker Applications");?></b></td>

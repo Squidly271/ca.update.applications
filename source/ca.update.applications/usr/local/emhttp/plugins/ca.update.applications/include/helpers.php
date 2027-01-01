@@ -48,4 +48,39 @@ function pluginAgeDays($versionDate,$now) {
   return $interval->invert ? 0 : $interval->days;
 }
 
+# Whole days since each image's current registry digest was first seen
+function dockerImageAges($images,$updateStatus,$seen,$now) {
+  $ages = [];
+  $record = [];
+  foreach ($images as $image) {
+    $digest = $updateStatus[$image]['remote'] ?? null;
+    if ( ! $digest ) {
+      # A failed registry check must not restart the wait
+      if ( isset($seen[$image]) ) $record[$image] = $seen[$image];
+      continue;
+    }
+    $known = ($seen[$image]['digest'] ?? null) === $digest;
+    $firstSeen = $known ? date_create($seen[$image]['firstSeen'] ?? "") : false;
+    $firstSeen = $firstSeen ?: $now;
+    $ages[$image] = pluginAgeDays($firstSeen,$now);
+    $record[$image] = ['digest'=>$digest,'firstSeen'=>$firstSeen->format("Y-m-d")];
+  }
+  return [$ages,$record];
+}
+
+# An update whose image age is unknown is held
+function splitDockerUpdatesByAge($updateList,$images,$ages,$delay) {
+  $ready = [];
+  $held = [];
+  foreach ($updateList as $container) {
+    $age = $ages[$images[$container]] ?? null;
+    if ( $age !== null && $age >= $delay ) {
+      $ready[] = $container;
+    } else {
+      $held[$container] = $age === null ? "image age unknown" : "$age days old";
+    }
+  }
+  return [$ready,$held];
+}
+
 ?>
